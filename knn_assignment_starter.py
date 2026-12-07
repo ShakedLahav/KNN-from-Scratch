@@ -25,7 +25,7 @@ def train_val_test_split(X, y, train=0.6, val=0.2, test=0.2, seed=123):
 
 
 def zscore_fit(X_train):
-
+    """Calculate the mean and standard deviation of the training features."""
     mu = np.sum(X_train, axis = 0) / len(X_train)
     sigma = np.sqrt(np.sum((X_train - mu) ** 2, axis=0) / len(X_train))
     sigma[sigma == 0] =1 
@@ -33,17 +33,19 @@ def zscore_fit(X_train):
 
 
 def zscore_transform(X, mu, sigma):
-
+    """Apply Z-Score normalization using training statistics."""
     z = (X - mu) / sigma
     return z
 
 
 def distance(a, B, ord = 2):
+    """Calculate Minkowski distances from a sample to all rows in B."""
     ocld = (np.sum((abs(a-B)) ** ord, axis =1 ))** (1/ord)
     return ocld
 
 
 def knn_predict(X_train, y_train, X_query, k):
+    """Predict class labels using KNN and resolve ties by the smallest label."""
     results = []
     for query in X_query:
         dis = distance(query,X_train)
@@ -58,12 +60,14 @@ def knn_predict(X_train, y_train, X_query, k):
 
 
 def accuracy(y_true, y_pred):
+    """Calculate the proportion of correctly classified samples."""
     correct = y_pred == y_true 
     pre =  np.sum(correct)/ len(y_true)
     return pre
 
 
 def select_k_by_validation(val_acc, ks, tolerance=0.005):
+    """Select the smallest K within the allowed tolerance of the best validation accuracy."""
     maxi_best = np.max(val_acc)
     calc_best = maxi_best - tolerance
     result = val_acc >= calc_best
@@ -75,6 +79,7 @@ def select_k_by_validation(val_acc, ks, tolerance=0.005):
 
 
 def main():
+    """Run and compare KNN experiments with and without normalization."""
     csv_path = Path(__file__).parent / "city_neighborhoods_knn_seed20251216.csv"
     df = pd.read_csv(csv_path)
     feature_cols = ["x_coord","y_coord","avg_income","traffic_index","noise_level","green_area_percent","district_code"]
@@ -152,6 +157,7 @@ def main():
     plt.ylabel("Accuracy")
     plt.title("KNN Without Normalization")
     plt.legend()
+    plt.ylim(0.5, 1.05)
     plt.grid(True)
 
     # With normalization
@@ -162,9 +168,8 @@ def main():
     plt.ylabel("Accuracy")
     plt.title("KNN With Normalization")
     plt.legend()
+    plt.ylim(0.5, 1.05)
     plt.grid(True)
-
-    plt.show()
 
 
     results_table = pd.DataFrame({
@@ -176,6 +181,9 @@ def main():
     })
 
     print(results_table.to_string(index=False))
+
+    plt.show()
+
 
 
 
